@@ -1,0 +1,92 @@
+groups:
+  - name: voice_agent_alerts
+    rules:
+      # High call volume alert
+      - alert: HighCallVolume
+        expr: active_calls_current > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High call volume detected"
+          description: "Current active calls: {{ $value }}"
+
+      # System overload alert
+      - alert: SystemOverload
+        expr: active_calls_current > 95
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "System approaching maximum capacity"
+          description: "Active calls: {{ $value }}/100"
+
+      # High error rate
+      - alert: HighErrorRate
+        expr: rate(errors_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate: {{ $value }}/min"
+
+      # Agent response time too high
+      - alert: SlowAgentResponse
+        expr: histogram_quantile(0.95, rate(agent_response_time_seconds_bucket[5m])) > 3
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent response time is too high"
+          description: "95th percentile response time: {{ $value }}s"
+
+      # Redis connection issues
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is down"
+          description: "Redis instance is not responding"
+
+      # High CPU usage
+      - alert: HighCPUUsage
+        expr: system_cpu_usage_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage: {{ $value }}%"
+
+      # High memory usage
+      - alert: HighMemoryUsage
+        expr: (system_memory_usage_bytes / 1024 / 1024 / 1024) > 7
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage: {{ $value }}GB"
+
+      # Call duration anomaly
+      - alert: UnusualCallDuration
+        expr: histogram_quantile(0.95, rate(call_duration_seconds_bucket[10m])) > 1800
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "Unusually long call durations"
+          description: "95th percentile call duration: {{ $value }}s"
+
+      # Low customer satisfaction
+      - alert: LowCustomerSatisfaction
+        expr: avg_over_time(customer_satisfaction_score[1h]) < 3.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Customer satisfaction is low"
+          description: "Average satisfaction: {{ $value }}/5"
